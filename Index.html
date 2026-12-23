@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brand EV — Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f5f5f7;
+      --text: #111111;
+      --muted: #666666;
+      --accent: #e67e00;
+      --border: #e5e5e5;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    header {
+      position: sticky; top: 0; z-index: 10; background: var(--bg);
+      border-bottom: 1px solid var(--border); padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .brand-badge { background: #111; color: #fff; padding: 6px 8px; border-radius: 6px; font-size: 12px; }
+    .brand span { color: var(--accent); }
+    .controls { display: flex; gap: 6px; align-items: center; }
+    button.icon-btn {
+      border: 1px solid var(--border); background: var(--surface);
+      padding: 6px 10px; border-radius: 8px; font-size: 13px; cursor: pointer;
+    }
+    .banner { text-align: center; font-size: 12px; color: var(--muted); padding: 8px; background: var(--surface); }
+    .section { padding: 12px 14px; }
+    .search {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; margin-bottom: 10px;
+    }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+    .cat-btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      padding: 7px 14px; border-radius: 999px; white-space: nowrap; font-size: 13px; cursor: pointer;
+    }
+    .cat-btn.active { background: #111; color: #fff; border-color: #111; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin: 10px 0; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+      display: flex; flex-direction: column; justify-content: space-between; background: var(--bg);
+    }
+    .card img { width: 100%; height: 130px; object-fit: cover; border-radius: 8px; background: var(--surface); }
+    .title { font-size: 13px; font-weight: 600; margin: 8px 0 4px; line-height: 1.3; }
+    .price { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .add-btn {
+      width: 100%; border: none; background: var(--surface); color: var(--text);
+      padding: 9px; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+    .checkout-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; background: #111; color: #fff;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .checkout-btn {
+      background: var(--accent); color: #fff; border: none;
+      padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">BRAND</div>
+      <div>BRAND <span>EV</span></div>
+    </div>
+    <div class="controls">
+      <button class="icon-btn" id="langBtn" onclick="toggleLang()">EN</button>
+      <button class="icon-btn" onclick="sendOrder()">🛒 <span id="cartCount">0</span></button>
+    </div>
+  </header>
+
+  <div class="banner" id="bannerText">መስቀል ፍላወር (ድሪምላይነር ፊት ለፊት) • ስልክ: 0974345959</div>
+
+  <div class="section">
+    <input class="search" id="searchInput" oninput="render()" placeholder="ምርት ይፈልጉ..." />
+    <div class="cats" id="catBar"></div>
+    <div class="meta-row">
+      <strong id="headingText">አዲስ የገቡ</strong>
+      <span id="countText"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="checkout-bar">
+    <div>
+      <div style="font-size:12px; opacity:.8;" id="totalLabel">ጠቅላላ</div>
+      <div style="font-weight:700;" id="totalPrice">0 ብር</div>
+    </div>
+    <button class="checkout-btn" id="orderBtn" onclick="sendOrder()">ትዕዛዝ ላክ</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    let lang = 'am';
+    let activeCat = 'all';
+    const cart = {};
+
+    const i18n = {
+      am: {
+        banner: 'መስቀል ፍላወር (ድሪምላይነር ፊት ለፊት) • ስልክ: 0974345959',
+        search: 'ምርት ይፈልጉ...',
+        heading: 'አዲስ የገቡ',
+        add: 'ወደ ቅርጫት ያክሉ',
+        total: 'ጠቅላላ',
+        order: 'ትዕዛዝ ላክ',
+        toggle: 'EN',
+        items: 'ምርቶች',
+        birr: 'ብር',
+        cats: { all: 'ሁሉም', chargers: 'EV ቻርጀሮች', lighting: 'መብራቶች', cables: 'ኬብሎች' }
+      },
+      en: {
+        banner: 'Meskel Flower (Opposite Dreamliner) • Tel: 0974345959',
+        search: 'Search products...',
+        heading: 'New Arrivals',
+        add: 'Add to cart',
+        total: 'Total',
+        order: 'Send Order',
+        toggle: 'አማ',
+        items: 'products',
+        birr: 'ETB',
+        cats: { all: 'All', chargers: 'EV Chargers', lighting: 'Lighting', cables: 'Cables & Conduit' }
+      }
+    };
+
+    const products = [
+      {
+        id: 1, cat: 'chargers', price: 60000,
+        am: 'Sterling ተንቀሳቃሽ የEV ቻርጀር — ከሰርኪዩት ብሬከር እና ሶኬት ጋር',
+        en: 'Sterling Portable EV Charger — with Breaker & Socket',
+        img: './images/sterling-charger.jpg'
+      }
+    ];
+
+    function toggleLang() {
+      lang = lang === 'am' ? 'en' : 'am';
+      render();
+    }
+
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      updateCartUI();
+      tg?.HapticFeedback?.impactOccurred('light');
+    }
+
+    function updateCartUI() {
+      let count = 0, total = 0;
+      for (const [id, qty] of Object.entries(cart)) {
+        const p = products.find(x => x.id === Number(id));
+        if (p) { count += qty; total += p.price * qty; }
+      }
+      document.getElementById('cartCount').textContent = count;
+      document.getElementById('totalPrice').textContent = `${total.toLocaleString()} ${i18n[lang].birr}`;
+    }
+
+    function sendOrder() {
+      const items = Object.entries(cart).map(([id, qty]) => {
+        const p = products.find(x => x.id === Number(id));
+        return { id: p.id, name: p.en, qty, price: p.price };
+      });
+      if (!items.length) {
+        alert(lang === 'am' ? 'እባክዎ መጀመሪያ ምርት ይምረጡ።' : 'Please add at least one product.');
+        return;
+      }
+      const payload = JSON.stringify({ brand: 'Brand EV', phone: '0974345959', items });
+      if (tg?.sendData) {
+        tg.sendData(payload);
+      } else {
+        alert('Order prepared:\n' + payload);
+      }
+    }
+
+    function render() {
+      const t = i18n[lang];
+      document.getElementById('bannerText').textContent = t.banner;
+      document.getElementById('searchInput').placeholder = t.search;
+      document.getElementById('headingText').textContent = t.heading;
+      document.getElementById('totalLabel').textContent = t.total;
+      document.getElementById('orderBtn').textContent = t.order;
+      document.getElementById('langBtn').textContent = t.toggle;
+
+      const catBar = document.getElementById('catBar');
+      catBar.innerHTML = '';
+      Object.entries(t.cats).forEach(([key, label]) => {
+        const btn = document.createElement('button');
+        btn.className = 'cat-btn' + (activeCat === key ? ' active' : '');
+        btn.textContent = label;
+        btn.onclick = () => { activeCat = key; render(); };
+        catBar.appendChild(btn);
+      });
+
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = products.filter(p => {
+        const matchCat = activeCat === 'all' || p.cat === activeCat;
+        const matchQ = !q || p.am.toLowerCase().includes(q) || p.en.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById('countText').textContent = `${filtered.length} ${t.items}`;
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      filtered.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+          <div>
+            <img src="${p.img}" alt="${p[lang]}" />
+            <div class="title">${p[lang]}</div>
+          </div>
+          <div>
+            <div class="price">≈ ${p.price.toLocaleString()} ${t.birr}</div>
+            <button class="add-btn" onclick="addToCart(${p.id})">${t.add}</button>
+          </div>
+        `;
+        grid.appendChild(div);
+      });
+      updateCartUI();
+    }
+
+    render();
+  </script>
+</body>
+</html>
