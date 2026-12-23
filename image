@@ -1,0 +1,421 @@
+በላኩት የማጣቀሻ ምስሎች መሠረት (የጎን ምናሌ/Drawer ከምድብ ብዛቶች ጋር፣ About / Shop ገጽ፣ Open in Maps & WhatsApp፣ የመስቀል ፍላወር አድራሻ፣ +251974345959 እና +251958965959፣ የአማርኛ/እንግሊዝኛ መቀያየሪያ እና በምስሎቹ ላይ የተዘረዘሩትን ምርቶች/ዋጋዎች በማካተት) የ /Brand electric & ev/index.html ሙሉ ኮድ ከዚህ በታች ተዘጋጅቷል።
+index.html (ሙሉ የBrand Electric & EV Mini App)
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BRAND ELECTRIC &amp; EV — Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f5f5f7;
+      --text: #111111;
+      --muted: #666666;
+      --accent: #f37021;
+      --border: #e5e5e5;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+
+    header {
+      position: sticky; top: 0; z-index: 20; background: var(--bg);
+      border-bottom: 1px solid var(--border); padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .left-hdr { display: flex; align-items: center; gap: 8px; }
+    .menu-btn, .icon-btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      padding: 7px 10px; border-radius: 8px; font-size: 13px; cursor: pointer;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+    .brand img { width: 32px; height: 32px; border-radius: 7px; object-fit: cover; background: #111; }
+    .brand span { color: var(--accent); }
+    .controls { display: flex; gap: 6px; align-items: center; }
+
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 40; display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 82%; max-width: 340px;
+      background: var(--bg); z-index: 50; padding: 16px; overflow-y: auto;
+      transform: translateX(-100%); transition: transform .22s ease;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .drawer-item {
+      width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--border);
+      padding: 13px 4px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .drawer-meta { margin-top: 18px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+    .drawer-meta a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    .subbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 14px; background: var(--surface); font-size: 12px; color: var(--muted);
+    }
+    .tabs { display: flex; gap: 6px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--bg); padding: 5px 10px;
+      border-radius: 999px; font-size: 12px; cursor: pointer;
+    }
+    .tab-btn.active { background: #111; color: #fff; border-color: #111; }
+
+    .section { padding: 12px 14px; }
+    .search {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; margin-bottom: 10px;
+    }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+    .cat-btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      padding: 7px 13px; border-radius: 999px; white-space: nowrap; font-size: 12px; cursor: pointer;
+    }
+    .cat-btn.active { background: #111; color: #fff; border-color: #111; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin: 10px 0; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+      display: flex; flex-direction: column; justify-content: space-between; background: var(--bg);
+    }
+    .card img { width: 100%; height: 132px; object-fit: cover; border-radius: 8px; background: var(--surface); }
+    .title { font-size: 13px; font-weight: 600; margin: 8px 0 4px; line-height: 1.32; }
+    .price { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+    .add-btn {
+      width: 100%; border: none; background: var(--surface); color: var(--text);
+      padding: 9px; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+
+    .about-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 16px; line-height: 1.6;
+    }
+    .about-hdr { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .about-hdr img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: #111; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .action-btn {
+      text-align: center; padding: 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); text-decoration: none; font-weight: 600; font-size: 14px;
+    }
+
+    .checkout-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; background: #111; color: #fff;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; z-index: 30;
+    }
+    .checkout-btn {
+      background: var(--accent); color: #fff; border: none;
+      padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="drawer-backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-hdr">
+      <div class="brand">
+        <img src="./logo.png" alt="Logo" onerror="this.style.display='none'" />
+        <div>BRAND <span>ELECTRIC&amp;EV</span></div>
+      </div>
+      <button class="icon-btn" onclick="toggleDrawer(false)">✕</button>
+    </div>
+    <div id="drawerMenu"></div>
+    <div class="drawer-meta">
+      <div>መስቀል ፍላወር፣ ድሪም ላይነር ሆቴል ፊት ለፊት፣ አዲስ አበባ</div>
+      <div style="margin-top:6px;">
+        <a href="tel:+251974345959">+251974345959</a> •
+        <a href="tel:+251958965959">+251958965959</a>
+      </div>
+      <div style="margin-top:6px;">
+        <a href="https://t.me/BrandElectric" target="_blank">Telegram Channel</a> •
+        <a href="https://t.me/BrandElectricShopBot" target="_blank">@BrandElectricShopBot</a>
+      </div>
+    </div>
+  </aside>
+
+  <header>
+    <div class="left-hdr">
+      <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
+      <div class="brand">
+        <img src="./logo.png" alt="Brand" onerror="this.style.display='none'" />
+        <div>BRAND <span>ELECTRIC</span></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="icon-btn" id="langBtn" onclick="toggleLang()">EN</button>
+      <button class="icon-btn" onclick="sendOrder()">🛒 <span id="cartCount">0</span></button>
+    </div>
+  </header>
+
+  <div class="subbar">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabShop" onclick="setView('shop')">Shop</button>
+      <button class="tab-btn" id="tabAbout" onclick="setView('about')">About</button>
+    </div>
+    <span>Free delivery in Addis Ababa</span>
+  </div>
+
+  <main id="shopView" class="section">
+    <input class="search" id="searchInput" oninput="render()" placeholder="ምርት ይፈልጉ..." />
+    <div class="cats" id="catBar"></div>
+    <div class="meta-row">
+      <strong id="headingText">አዲስ የገቡ</strong>
+      <span id="countText"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <section id="aboutView" class="section" style="display:none;">
+    <div class="about-card">
+      <div class="about-hdr">
+        <img src="./logo.png" alt="Brand Electric & EV" onerror="this.style.display='none'" />
+        <div>
+          <div style="font-weight:800; font-size:16px;">BRAND ELECTRIC&amp;EV</div>
+          <div style="font-size:12px; color:var(--muted);">መስቀል ፍላወር፣ ድሪም ላይነር ሆቴል ፊት ለፊት፣ አዲስ አበባ</div>
+        </div>
+      </div>
+      <p style="margin:0 0 10px;">⚡ የኤሌክትሪክ እቃዎችና የEV ቻርጀሮች — Excellence in Every Connection! ነፃ ዲሊቨሪ አለ (እንደተጠቀሰው)።</p>
+      <p style="margin:0 0 10px; font-size:13px; color:var(--muted);">
+        BRAND ELECTRIC &amp; BRAND EV — የEV ቻርጀሮችና አክሰሰሪዎች፣ ዘመናዊ መብራቶች፣ ኬብልና ኮንዲዩት፣ ሶኬትና ብሬከር፣ የቮልቴጅ መከላከያዎች። ለነጋዴዎችም ለተጠቃሚዎችም ነፃ ዲሊቨሪ አለ።
+      </p>
+      <div style="font-size:13px; font-weight:600;">
+        +251974345959 • +251958965959
+      </div>
+      <div class="btn-row">
+        <a class="action-btn" href="https://maps.google.com/?q=Dreamliner+Hotel+Meskel+Flower+Addis+Ababa" target="_blank">Open in Maps</a>
+        <a class="action-btn" href="https://t.me/BrandElectric" target="_blank">Telegram Channel</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="checkout-bar">
+    <div>
+      <div style="font-size:12px; opacity:.8;" id="totalLabel">ጠቅላላ</div>
+      <div style="font-weight:700;" id="totalPrice">0 ብር</div>
+    </div>
+    <button class="checkout-btn" id="orderBtn" onclick="sendOrder()">ትዕዛዝ ላክ</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    let lang = 'am';
+    let activeCat = 'all';
+    const cart = {};
+
+    const i18n = {
+      am: {
+        search: 'ምርት ይፈልጉ...',
+        heading: 'አዲስ የገቡ',
+        add: 'ወደ ቅርጫት ያክሉ',
+        total: 'ጠቅላላ',
+        order: 'ትዕዛዝ ላክ',
+        toggle: 'EN',
+        items: 'ምርቶች',
+        birr: 'ብር',
+        cats: {
+          all: 'ሁሉም',
+          chargers: 'EV ቻርጀሮች (17)',
+          lighting: 'መብራቶች (33)',
+          cables: 'ኬብልና ኮንዲዩት (34)',
+          sockets: 'ሶኬትና ብሬከር (14)',
+          protection: 'ቮልቴጅ መከላከያ (12)'
+        }
+      },
+      en: {
+        search: 'Search products...',
+        heading: 'New Arrivals',
+        add: 'Add to cart',
+        total: 'Total',
+        order: 'Send Order',
+        toggle: 'አማ',
+        items: 'products',
+        birr: 'ETB',
+        cats: {
+          all: 'All',
+          chargers: 'EV Chargers (17)',
+          lighting: 'Lighting (33)',
+          cables: 'Cables & Conduit (34)',
+          sockets: 'Sockets & Breakers (14)',
+          protection: 'Power Protection (12)'
+        }
+      }
+    };
+
+    const products = [
+      { id: 1, cat: 'chargers', price: 60000, am: 'Sterling ተንቀሳቃሽ EV ቻርጀር', en: 'Sterling Portable EV Charger', img: './images/sterling-charger.jpg' },
+      { id: 2, cat: 'chargers', price: 65000, am: 'ተንቀሳቃሽ የEV ቻርጀር — 8A–32A', en: 'Portable EV Car Charger — 8A–32A', img: './images/portable-ev.jpg' },
+      { id: 3, cat: 'chargers', price: 68000, am: 'BYD 7kW EV ቻርጀር', en: 'BYD 7kW EV charger', img: './images/byd-7kw.jpg' },
+      { id: 4, cat: 'chargers', price: 1850000, am: 'DC ፈጣን ቻርጀር 80kW', en: 'DC fast charger 80kW', img: './images/dc-80kw.jpg' },
+      { id: 5, cat: 'chargers', price: 2650000, am: 'ፈጣን ቻርጀር 80 / 120 / 160', en: 'Fast charger 80 / 120 / 160', img: './images/fast-80-160.jpg' },
+      { id: 6, cat: 'chargers', price: 145000, am: '3 ፌዝ (3-phase) ቻርጀር', en: '3-phase EV charger', img: './images/3-phase.jpg' },
+      { id: 7, cat: 'sockets', price: 2950, am: 'RCCB ብሬከር (ለEV ቻርጀር)', en: 'RCCB breaker (EV charger)', img: './images/rccb.jpg' },
+      { id: 8, cat: 'sockets', price: 2450, am: 'ብሬከር box (breaker box)', en: 'Breaker box', img: './images/breaker-box.jpg' },
+      { id: 9, cat: 'sockets', price: 3850, am: 'የቻርጀር box ስልክ ቻርጅ ሶኬት', en: 'Charger box socket', img: './images/charger-box.jpg' },
+      { id: 10, cat: 'chargers', price: 1850, am: 'Romel socket — ለslow ቻርጀር', en: 'Romel socket — slow charger', img: './images/romel-socket.jpg' },
+      { id: 11, cat: 'protection', price: 4850, am: 'ግራውንድ — ለመኪና ቻርጀር', en: 'Ground rod — EV charger', img: './images/ground.jpg' },
+      { id: 12, cat: 'chargers', price: 12500, am: 'EV ቻርጀር ሙሉ አክሰሰሪዎች', en: 'EV charger accessories', img: './images/ev-accessories.jpg' },
+      { id: 13, cat: 'lighting', price: 5500, am: 'ማግኔቲክ ላይት', en: 'Magnetic light', img: './images/magnetic-1.jpg' },
+      { id: 14, cat: 'lighting', price: 4850, am: 'ማግኔቲክ ላይት — ሌላ አይነት', en: 'Magnetic light — type 2', img: './images/magnetic-2.jpg' },
+      { id: 15, cat: 'lighting', price: 24500, am: 'Luxury chandeliers (ሾንደልየር)', en: 'Luxury chandeliers', img: './images/chandelier.jpg' },
+      { id: 16, cat: 'lighting', price: 18500, am: 'ክሪስታል መብራቶች', en: 'Crystal lighting', img: './images/crystal.jpg' },
+      { id: 17, cat: 'lighting', price: 4850, am: 'ስትሪፕ ላይት — RGB', en: 'Strip light — RGB', img: './images/strip-rgb.jpg' },
+      { id: 18, cat: 'lighting', price: 5450, am: 'ስትሪፕ ላይት — triple warm/white', en: 'Strip light — triple warm/white', img: './images/strip-triple.jpg' },
+      { id: 19, cat: 'lighting', price: 2450, am: 'አሉሚኒየም ላይት — double & single', en: 'Aluminium light — double & single', img: './images/alu-1.jpg' },
+      { id: 20, cat: 'lighting', price: 2250, am: 'አሉሚኒየም ላይት — አይኑ የሚታይ', en: 'Aluminium light — visible LED', img: './images/alu-2.jpg' },
+      { id: 21, cat: 'lighting', price: 3900, am: 'ተንጠልጣይ መብራት (Hanging light)', en: 'Hanging lights', img: './images/hanging-1.jpg' }
+    ];
+
+    function toggleDrawer(open) {
+      document.getElementById('drawer').classList.toggle('open', open);
+      document.getElementById('backdrop').classList.toggle('open', open);
+    }
+
+    function setView(view) {
+      document.getElementById('shopView').style.display = view === 'shop' ? 'block' : 'none';
+      document.getElementById('aboutView').style.display = view === 'about' ? 'block' : 'none';
+      document.getElementById('tabShop').classList.toggle('active', view === 'shop');
+      document.getElementById('tabAbout').classList.toggle('active', view === 'about');
+      toggleDrawer(false);
+    }
+
+    function toggleLang() {
+      lang = lang === 'am' ? 'en' : 'am';
+      render();
+    }
+
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      updateCartUI();
+      tg?.HapticFeedback?.impactOccurred('light');
+    }
+
+    function updateCartUI() {
+      let count = 0, total = 0;
+      for (const [id, qty] of Object.entries(cart)) {
+        const p = products.find(x => x.id === Number(id));
+        if (p) { count += qty; total += p.price * qty; }
+      }
+      document.getElementById('cartCount').textContent = count;
+      document.getElementById('totalPrice').textContent = `${total.toLocaleString()} ${i18n[lang].birr}`;
+    }
+
+    function sendOrder() {
+      const items = Object.entries(cart).map(([id, qty]) => {
+        const p = products.find(x => x.id === Number(id));
+        return { id: p.id, name: p.en, qty, price: p.price };
+      });
+      if (!items.length) {
+        alert(lang === 'am' ? 'እባክዎ መጀመሪያ ምርት ይምረጡ።' : 'Please add at least one product.');
+        return;
+      }
+      const payload = JSON.stringify({
+        brand: 'BRAND ELECTRIC & EV',
+        bot: '@BrandElectricShopBot',
+        phone: '+251974345959',
+        items
+      });
+      if (tg?.sendData) tg.sendData(payload);
+      else alert('Order:\n' + payload);
+    }
+
+    function renderDrawer() {
+      const t = i18n[lang];
+      const menu = document.getElementById('drawerMenu');
+      menu.innerHTML = '';
+      const entries = [
+        ['all', lang === 'am' ? 'አዲስ የገቡ' : 'New Arrivals'],
+        ['chargers', t.cats.chargers],
+        ['lighting', t.cats.lighting],
+        ['cables', t.cats.cables],
+        ['sockets', t.cats.sockets],
+        ['protection', t.cats.protection]
+      ];
+      entries.forEach(([key, label]) => {
+        const btn = document.createElement('button');
+        btn.className = 'drawer-item';
+        btn.innerHTML = `<span>${label}</span><span>›</span>`;
+        btn.onclick = () => { activeCat = key; setView('shop'); render(); };
+        menu.appendChild(btn);
+      });
+      const aboutBtn = document.createElement('button');
+      aboutBtn.className = 'drawer-item';
+      aboutBtn.innerHTML = `<span>About &amp; Contact</span><span>›</span>`;
+      aboutBtn.onclick = () => setView('about');
+      menu.appendChild(aboutBtn);
+    }
+
+    function render() {
+      const t = i18n[lang];
+      document.getElementById('searchInput').placeholder = t.search;
+      document.getElementById('headingText').textContent = t.heading;
+      document.getElementById('totalLabel').textContent = t.total;
+      document.getElementById('orderBtn').textContent = t.order;
+      document.getElementById('langBtn').textContent = t.toggle;
+
+      renderDrawer();
+
+      const catBar = document.getElementById('catBar');
+      catBar.innerHTML = '';
+      Object.entries(t.cats).forEach(([key, label]) => {
+        const btn = document.createElement('button');
+        btn.className = 'cat-btn' + (activeCat === key ? ' active' : '');
+        btn.textContent = label;
+        btn.onclick = () => { activeCat = key; render(); };
+        catBar.appendChild(btn);
+      });
+
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = products.filter(p => {
+        const matchCat = activeCat === 'all' || p.cat === activeCat;
+        const matchQ = !q || p.am.toLowerCase().includes(q) || p.en.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById('countText').textContent = `${filtered.length} ${t.items}`;
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      filtered.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+          <div>
+            <img src="${p.img}" alt="${p[lang]}" onerror="this.src='./logo.png'" />
+            <div class="title">${p[lang]}</div>
+          </div>
+          <div>
+            <div class="price">≈ ${p.price.toLocaleString()} ${t.birr}</div>
+            <button class="add-btn" onclick="addToCart(${p.id})">${t.add}</button>
+          </div>
+        `;
+        grid.appendChild(div);
+      });
+      updateCartUI();
+    }
+
+    render();
+  </script>
+</body>
+</html>
+
+በ /Brand electric & ev/images/ ውስጥ ያሉ የፎቶ ስሞች
+ኮዱ እንዳይበላሽ በimages/ ፎልደር ውስጥ ከታች ያሉትን ፋይሎች ብቻ ይጨምሩ (የሌሉት ፎቶዎች በራስ-ሰር ./logo.png ያሳያሉ):
+ * sterling-charger.jpg
+ * portable-ev.jpg
+ * byd-7kw.jpg
+ * dc-80kw.jpg
+ * fast-80-160.jpg
+ * 3-phase.jpg
+ * rccb.jpg
+ * breaker-box.jpg
+ * charger-box.jpg
+ * romel-socket.jpg
+ * ground.jpg
+ * ev-accessories.jpg
+ * magnetic-1.jpg / magnetic-2.jpg
+ * chandelier.jpg / crystal.jpg
+ * strip-rgb.jpg / strip-triple.jpg
+ * alu-1.jpg / alu-2.jpg
+ * hanging-1.jpg
+በVercel ከሰቀሉ በኋላ በ @BotFather ውስጥ የMenu Button URL አድርገው ለ@BrandElectricShopBot ያስገቡት።
